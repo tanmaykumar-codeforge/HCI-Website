@@ -2254,6 +2254,9 @@ export class CmsParentChildController {
     if (!file) {
       throw new BadRequestException('No file uploaded');
     }
+        if (file.mimetype?.startsWith('video/')) {
+      assertValidVideoUpload(file);
+    }
     if (file.mimetype?.startsWith('image/')) {
       await this.imageOptimizer.optimize(file, { saveMetadata: false });
     }
