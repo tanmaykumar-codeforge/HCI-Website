@@ -4,6 +4,7 @@ export interface MediaMeta {
   alt?: string;
   title?: string;
   description?: string;
+    width?: number;
 }
 /** key = "folder/filename" */
 export type MetaMap = Map<string, MediaMeta>;

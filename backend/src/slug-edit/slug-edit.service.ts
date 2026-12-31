@@ -213,7 +213,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
+import { SeoTag } from '../seo_tag/entities/seo_tag.entity';
 import { SlugSetting } from './entities/slug-setting.entity';
 import { SlugHistory } from './entities/slug-history.entity';
 import { CreateSlugEditDto } from './dto/create-slug-edit.dto';
@@ -237,7 +238,38 @@ export class SlugEditService {
     private readonly history: Repository<SlugHistory>,
     @InjectRepository(Redirect)
     private readonly redirects: Repository<Redirect>,
+    @InjectRepository(SeoTag)
+    private readonly seoTags: Repository<SeoTag>,
   ) {}
+
+  private idPath(entityType: string, entityId: number) {
+    return `${baseFor(entityType)}?id=${entityId}`;
+  }
+
+  /** Moves seo_tag rows to the gallery item's new URL. */
+  private async syncSeoRoute(from: (string | null)[], to: string) {
+    const rules = (await this.redirects.find({ where: { is_active: true, is_url_rewrite: true } }))
+      .filter((r) => !r.old_url.includes('?') && !r.new_url.includes('?'));
+    // apply parent renames made in "URL Changes", e.g. /furniture -> /home-furniture
+    const publicPath = (path: string) => {
+      const rule = rules.find((r) => path.startsWith(`${r.old_url}/`));
+      return rule ? rule.new_url + path.slice(rule.old_url.length) : path;
+    };
+
+    const target = publicPath(to);
+    const paths = from.filter((p): p is string => !!p);
+    const sources = [...new Set([...paths, ...paths.map(publicPath)])].filter((p) => p !== target);
+    if (!sources.length) return;
+
+    const rows = await this.seoTags.find({ where: { page_name: In(sources) } });
+    for (const row of rows) {
+      if (sources.some((p) => row.canonical_url?.endsWith(p))) {
+        row.canonical_url = `https://hcinterior.in${target}`;
+      }
+      row.page_name = target;
+    }
+    await this.seoTags.save(rows);
+  }
 
   types() {
     return Object.entries(SLUG_ROUTES).map(([type, basePath]) => ({ type, basePath }));
@@ -350,6 +382,12 @@ export class SlugEditService {
         entityId: dto.entityId,
         oldSlug: slug,
       });
+      if (saved.isActive) {
+        await this.syncSeoRoute(
+          [this.idPath(dto.entityType, dto.entityId)],
+          canonicalSlugPath(dto.entityType, slug)!,
+        );
+      }
       return saved;
     } catch (error) {
       this.rethrow(error);
@@ -365,6 +403,7 @@ export class SlugEditService {
     const row = await this.repo.findOne({ where: { id } });
     if (!row) throw new NotFoundException('Slug record not found');
 
+    const previousPath = canonicalSlugPath(row.entityType, row.slug);
     const slug = dto.slug !== undefined ? slugify(dto.slug) : row.slug;
     if (!slug) throw new BadRequestException('Slug cannot be empty');
 
@@ -384,11 +423,20 @@ export class SlugEditService {
       }
       row.redirectStatus = Number(dto.redirectStatus);
     }
-    if (slug === row.slug) return this.repo.save(row);
+    const syncAfterUpdate = async (saved: SlugSetting) => {
+      const idPath = this.idPath(saved.entityType, saved.entityId);
+      await this.syncSeoRoute(
+        [previousPath, idPath],
+        saved.isActive ? canonicalSlugPath(saved.entityType, saved.slug)! : idPath,
+      );
+      return saved;
+    };
+    if (slug === row.slug) return syncAfterUpdate(await this.repo.save(row));
 
     const oldSlug = row.slug;
     try {
-      return await this.repo.manager.transaction(async (manager) => {
+      // return await this.repo.manager.transaction(async (manager) => {
+      const saved = await this.repo.manager.transaction(async (manager) => {
         await manager.save(
           SlugHistory,
           manager.create(SlugHistory, {
@@ -406,6 +454,7 @@ export class SlugEditService {
         row.slug = slug;
         return manager.save(row);
       });
+      return syncAfterUpdate(saved);
     } catch (error) {
       this.rethrow(error);
     }
@@ -428,6 +477,10 @@ export class SlugEditService {
       await manager.delete(SlugSetting, id);
     });
 
+    await this.syncSeoRoute(
+      [canonicalSlugPath(row.entityType, row.slug)],
+      this.idPath(row.entityType, row.entityId),
+    );
     return { deleted: true };
   }
 

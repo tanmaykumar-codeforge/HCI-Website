@@ -64,7 +64,8 @@
 
 
 
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors,UploadedFile, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors,UploadedFile, Query, UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { CmsGalleryDesignService } from './cms-gallery-design.service';
 import { CreateCmsGalleryDesignDto } from './dto/create-cms-gallery-design.dto';
 import { UpdateCmsGalleryDesignDto } from './dto/update-cms-gallery-design.dto';
@@ -109,7 +110,7 @@ export class CmsGalleryDesignController {
 getManageBanner(@Query('key') key?: string) {
   return this.cmsGalleryDesignService.getManageBanner(key);
 }
-
+@UseGuards(AuthGuard('jwt'))
 @Patch('manage-banner')
 @UseInterceptors(FileInterceptor('banner_image'))
 async updateManageBanner(

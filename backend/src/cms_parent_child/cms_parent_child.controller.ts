@@ -2428,7 +2428,9 @@ export class CmsParentChildController {
     @UploadedFile() file: Express.Multer.File,
   ) {
     if (file?.mimetype?.startsWith('image/')) {
-      await this.imageOptimizer.optimize(file);
+      // await this.imageOptimizer.optimize(file);
+// gallery photos: allow 500 KB so a 2000 px original is not shrunk to fit 200 KB
+      await this.imageOptimizer.optimize(file, { targetBytes: 500 * 1024 });
     }
     const imagePath = file ? file.path : null;
     return this.cmsParentChildService.updateChildImage(+id, childImageIndex, imagePath, imageAlt);

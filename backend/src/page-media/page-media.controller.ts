@@ -2,10 +2,28 @@ import { BadRequestException, Body, Controller, Delete, Get, Param, ParseIntPipe
 import { AuthGuard } from '@nestjs/passport';
 import { ensureCmsDeletePermission } from '../auth/utils/cms-access.util';
 import { PageMediaService } from './page-media.service';
+import { BannerTextService } from './banner-text.service';
+
 
 @Controller('page-media')
 export class PageMediaController {
-  constructor(private readonly pageMediaService: PageMediaService) {}
+    constructor(
+    private readonly pageMediaService: PageMediaService,
+    private readonly bannerTextService: BannerTextService,
+  ) {}
+
+  @UseGuards(AuthGuard('jwt'))
+  @Get('banner-text')
+  getBannerText(@Query('path') path: string) {
+    return this.bannerTextService.get(path);
+  }
+
+  @UseGuards(AuthGuard('jwt'))
+  @Put('banner-text')
+  saveBannerText(@Body() body: any) {
+    return this.bannerTextService.save(body);
+  }
+
 
   // Public: the website reads the banner / visibility of the page it is rendering. Returns {} when nothing is set.
   @Get('route')

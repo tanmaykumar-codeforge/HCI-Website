@@ -1,9 +1,63 @@
+// "use client";
+// import GalleryDetail from "../../../components/GalleryDetail";
+// import MainLayout from "../../../layouts/MainLayout";
+// import { defaultAltText } from "@/utils/helper";
+
+// export default function GalleryClient({ galleryData }) {
+//   // Filter out any empty rows just in case some child slots aren't filled yet
+//   const validImages = galleryData?.child_images?.filter((item) => item?.child_content?.image) || [];
+//     // GalleryDetail's lightbox reads flat { image, image_alt } objects
+//   const flatImages = validImages.map((item) => ({
+//     image: item.child_content.image,
+//     image_alt: item.child_content.image_alt,
+//   }));
+
+//   return (
+//     <MainLayout>
+//       <main>
+//         <section className="container my-5">
+//           <div className="row g-4 mx-0">
+//             <h4 className="ps-3 mt-3">{galleryData?.child_content?.title ?? "Experience Center Gallery"}</h4>
+
+//             {validImages.map((item, index) => {
+//               const isLastOdd = index === validImages.length - 1 && validImages.length % 2 === 1;
+//               const colClass = isLastOdd ? "col-lg-12" : "col-lg-6";
+
+//               return (
+//                 <div key={index} className={colClass}>
+//                   <GalleryDetail
+//                     imgGalUrl={item.child_content.image}
+//                     imgGalImgClass="w-100 detail_gal_img"
+//                     imgGalAlt={galleryData?.child_content?.title || defaultAltText}
+//                     imgGalCmsAlt={item.child_content.image_alt}
+//                       images={flatImages}
+//                   />
+//                 </div>
+//               );
+//             })}
+
+//             {validImages.length === 0 && (
+//               <div className="col-12 text-center text-muted py-5">
+//                 No gallery images uploaded yet.
+//               </div>
+//             )}
+//           </div>
+//         </section>
+//         <hr />
+//       </main>
+//     </MainLayout>
+//   );
+// }
+
+
+
+
 "use client";
 import GalleryDetail from "../../../components/GalleryDetail";
 import MainLayout from "../../../layouts/MainLayout";
 import { defaultAltText } from "@/utils/helper";
 
-export default function GalleryClient({ galleryData }) {
+export default function GalleryClient({ galleryData, breadcrumbItems = null }) {
   // Filter out any empty rows just in case some child slots aren't filled yet
   const validImages = galleryData?.child_images?.filter((item) => item?.child_content?.image) || [];
     // GalleryDetail's lightbox reads flat { image, image_alt } objects
@@ -13,7 +67,7 @@ export default function GalleryClient({ galleryData }) {
   }));
 
   return (
-    <MainLayout>
+    <MainLayout breadcrumbs={breadcrumbItems}>
       <main>
         <section className="container my-5">
           <div className="row g-4 mx-0">

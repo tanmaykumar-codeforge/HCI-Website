@@ -16,14 +16,41 @@ export class ManageJobService {
     return this.manageJobRepository.save(createManageJobDto);
   }
 
-  findAll(status?: string) {
+  // findAll(status?: string) {
+  //   if (status) {
+  //     return this.manageJobRepository.find({ where: { status }, order: { id: 'DESC' } });
+  //   }
+  //   return this.manageJobRepository.find({ order: { id: 'DESC' } });
+  // }
+
+  // findOne(id: number) {
+  //   return this.manageJobRepository.findOne({ where: { id } });
+  // }
+
+
+    // A job stays active through its last date and turns inactive from the next day (India time).
+  // Runs before every read, so the career page and the dashboard never show an expired job as active.
+  private async deactivateExpiredJobs() {
+    const todayIst = new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10);
+
+    await this.manageJobRepository
+      .createQueryBuilder()
+      .update(ManageJob)
+      .set({ status: 'inactive' })
+      .where('status = :active AND DATE(last_date) < :todayIst', { active: 'active', todayIst })
+      .execute();
+  }
+
+  async findAll(status?: string) {
+    await this.deactivateExpiredJobs();
     if (status) {
       return this.manageJobRepository.find({ where: { status }, order: { id: 'DESC' } });
     }
     return this.manageJobRepository.find({ order: { id: 'DESC' } });
   }
 
-  findOne(id: number) {
+  async findOne(id: number) {
+    await this.deactivateExpiredJobs();
     return this.manageJobRepository.findOne({ where: { id } });
   }
 

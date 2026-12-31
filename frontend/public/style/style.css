@@ -3193,3 +3193,134 @@ body {
     font-size: 12px !important;
   }
 }
+
+/* UI-01: header menu text on 1400-1535px screens */
+@media (min-width: 1400px) and (max-width: 1535.98px) {
+  .fixed-top .navbar-nav .nav-link {
+    font-size: 17px !important;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
+
+
+
+/* EA-071: on phones, photo cards are landscape (3:2) so landscape uploads are not cut in half.
+   No min-height is set, so a card with long text still grows to fit it. */
+@media screen and (max-width: 767.98px) {
+  .card_portfolio .portfolioimgall,
+  .designercard[class*="designercardimg"],
+  .gallery_card .gallery_bg_img,
+  img.image_blog {
+    aspect-ratio: 3 / 2;
+    width: 100%;
+    height: auto !important;
+  }
+}
+
+
+/* ===== About Us (task 52) ===== */
+
+/* Tagline directly under the H1, both left aligned */
+.about_us_banner { height: auto; min-height: 50vh; }
+.about_us_banner .col-lg-6,
+.about_us_banner .col-lg-12 { flex: 0 0 100%; width: 100%; max-width: 100%; }
+.about_us_banner .sec_bgheading_lass { text-align: left; margin: 0 0 6px; padding-bottom: 0; }
+.about_us_banner p { text-align: left; margin: 0; }
+
+/* CMS page content */
+.about-page-content { font-size: 16px; line-height: 1.7; overflow-wrap: break-word; }
+.about-page-content img { max-width: 100%; }
+.about-page-content table { width: 100%; }
+.about-page-content p:last-child { margin-bottom: 0; }
+.about-page-content a:not(.hc-btn) { color: #ff914d; }
+
+/* Shared public-site breadcrumbs (Task: visible trail + BreadcrumbList JSON-LD) */
+.hc-breadcrumbs {
+  width: 100%;
+  background: #fff;
+  border-bottom: 1px solid #eeeeee;
+  position: relative;
+  z-index: 1;
+  /* The site header is position:fixed, so start below it with a little breathing room */
+  padding-top: var(--hc-header-height, 100px);
+}
+
+/* The breadcrumb already clears the header, so <main> needs no top offset of its own.
+   Pages without a breadcrumb (home) are not affected. */
+.hc-breadcrumbs ~ main,
+.hc-breadcrumbs ~ main main {
+  padding-top: 0 !important;
+}
+
+.hc-breadcrumbs__container {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.hc-breadcrumbs__list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+
+.hc-breadcrumbs__item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 !important;
+  margin: 0;
+  color: #6f6a64;
+  font-family: var(--dynamic-paragraph-font);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.hc-breadcrumbs__item + .hc-breadcrumbs__item::before {
+  content: ">";
+  display: inline-block;
+  margin: 0 10px;
+  color: #a7a19a;
+  font-size: 12px;
+}
+
+.hc-breadcrumbs__item a {
+  color: #6f6a64;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.hc-breadcrumbs__item a:hover {
+  color: #ff914d;
+  text-decoration: underline;
+}
+
+.hc-breadcrumbs__item [aria-current="page"] {
+  color: #252321;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .hc-breadcrumbs__container {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .hc-breadcrumbs__item {
+    font-size: 12px;
+  }
+
+  .hc-breadcrumbs__item + .hc-breadcrumbs__item::before {
+    margin: 0 7px;
+  }
+}
+
+/* Breadcrumb offset below the fixed header on phones and tablets */
+@media (max-width: 991.98px) {
+  .hc-breadcrumbs {
+    padding-top: var(--hc-header-height, 94px);
+  }
+}

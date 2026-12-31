@@ -21,11 +21,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { SlugSetting } from './entities/slug-setting.entity';
 import { SlugHistory } from './entities/slug-history.entity';
 import { Redirect } from '../redirects/entity/redirect.entity';
+import { SeoTag } from '../seo_tag/entities/seo_tag.entity';
 import { SlugEditController } from './slug-edit.controller';
 import { SlugEditService } from './slug-edit.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([SlugSetting, SlugHistory, Redirect])],
+  imports: [TypeOrmModule.forFeature([SlugSetting, SlugHistory, Redirect, SeoTag])],
   controllers: [SlugEditController],
   providers: [SlugEditService],
   exports: [SlugEditService],

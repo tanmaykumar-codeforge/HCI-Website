@@ -633,7 +633,9 @@ export class SeoTagService {
       if (!next) {
         const parent = rules.find((r) => {
           const from = this.normalizeKey(r.old_url);
-          return !from.includes('?') && !r.new_url.includes('?') && current.startsWith(`${from}/`);
+          // return !from.includes('?') && !r.new_url.includes('?') && current.startsWith(`${from}/`);
+          return !from.includes('?') && !r.new_url.includes('?') &&
+            (current.startsWith(`${from}/`) || current.startsWith(`${from}?`));
         });
         if (parent) {
           next = parent.new_url.replace(/\/+$/, '') + current.slice(this.normalizeKey(parent.old_url).length);

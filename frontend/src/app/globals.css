@@ -541,3 +541,120 @@ h6 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*
 @media (max-width: 767.98px) {
   table[style*="white-space: normal"] { display: block !important; max-width: 100%; overflow-x: auto; }
 }
+
+
+/* ===== Post tables on phones (utils/responsiveTables.js) ===== */
+.hc-swipe-hint { display: none; }
+
+@media (max-width: 767.98px) {
+  /* one card per row */
+  .rich-text-content table.hc-stack,
+  .rich-text-content table.hc-stack :is(caption, thead, tbody, tfoot, tr, th, td) {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    white-space: normal !important;
+  }
+  .rich-text-content table.hc-stack { border: 0 !important; overflow: visible; }
+  .rich-text-content table.hc-stack tr {
+    margin-bottom: 0.85rem;
+    border: 1px solid #d7d7d7;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .rich-text-content table.hc-stack :is(th, td) {
+    padding: 0.6rem 0.85rem !important;
+    border: 0 !important;
+    border-bottom: 1px solid #eee !important;
+    text-align: left !important;
+  }
+  .rich-text-content table.hc-stack tr > :last-child { border-bottom: 0 !important; }
+  .rich-text-content table.hc-stack [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .rich-text-content table.hc-stack .hc-empty { display: none !important; }
+  /* column names now sit inside each card; keep the header row for screen readers */
+  .rich-text-content table.hc-stack tr.hc-head {
+    position: absolute;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  /* merged-cell tables: scroll, with a hint and a shadow on the cut edge */
+  .hc-swipe-hint { display: block; margin: 0 0 0.25rem; text-align: right; font-size: 0.8rem !important; font-weight: 600; }
+  .rich-text-content .hc-scroll {
+    overflow-x: auto;
+    background:
+      linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left / 40px 100% no-repeat local,
+      linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right / 40px 100% no-repeat local,
+      linear-gradient(to right, rgba(0, 0, 0, 0.18), transparent) left / 14px 100% no-repeat scroll,
+      linear-gradient(to left, rgba(0, 0, 0, 0.18), transparent) right / 14px 100% no-repeat scroll;
+  }
+  .rich-text-content .hc-scroll table { display: table !important; overflow: visible; margin: 0 !important; }
+}
+
+
+
+/* ===== Blog article body: plain bullets, cards only for numbered ideas (EA-140) =====
+   .details.rich-text-content exists only on /blog/[slug]; city and CMS pages are not affected. */
+.details.rich-text-content ul {
+  display: block;
+  overflow: visible;
+  list-style: disc;
+  padding: 0 0 0 1.25rem;
+  margin: 0 0 1.2rem;
+}
+.details.rich-text-content ul > li {
+  display: list-item;
+  flex: none;
+  position: static;
+  margin-bottom: 0.4rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-weight: 400;
+  line-height: 1.7;
+  color: #475569;
+  transform: none;
+  box-shadow: none;
+  transition: none;
+}
+.details.rich-text-content ul > li::marker { color: var(--hc-primary); }
+.details.rich-text-content ul > li::before { content: none; }
+.details.rich-text-content ul > li p { margin-bottom: 0.4rem; }
+
+@media (max-width: 767.98px) {
+  /* less padding around the article and inside numbered cards */
+  .premium-card:has(> .details.rich-text-content) { padding: 16px 14px !important; }
+  .details.rich-text-content ol { overflow: visible; gap: 0.75rem; margin: 1.25rem 0; }
+  .details.rich-text-content ol > li { flex: none; padding: 0.9rem 0.75rem 0.9rem 2.25rem; }
+  .details.rich-text-content ol > li::before { left: 0.75rem; top: 0.9rem; }
+}
+
+/* EA-070: page banners on phones */
+@media (max-width: 767.98px) {
+  /* no mobile image: shorter box, so much less of the wide picture is cut */
+  .hc-banner-nocopy:not([data-mobile-banner]):not([data-visible-mobile="false"]) > section:has(> picture) {
+    display: flex; flex-direction: column; justify-content: center;
+    height: auto !important; min-height: 240px !important;
+    padding-top: 32px !important; padding-bottom: 32px !important;
+  }
+  /* mobile image uploaded: 4:5 box, so the whole picture shows */
+  .hc-banner-nocopy[data-mobile-banner]:not([data-visible-mobile="false"]) > section,
+  section[data-mobile-banner] {
+    display: flex; flex-direction: column; justify-content: center;
+    height: auto !important; min-height: 125vw !important;
+  }
+  .hc-banner-nocopy > section > .container,
+  section[data-mobile-banner] > .container { width: 100%; }
+}

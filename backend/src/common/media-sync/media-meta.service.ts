@@ -40,6 +40,8 @@ export class MediaMetaService {
         ...(this.isRealAlt(row) ? { alt: row.alt_text.trim() } : {}),
         ...(row.title ? { title: row.title } : {}),
         ...(row.description ? { description: row.description } : {}),
+                // only images narrower than 2000 px can be stretched; keeps the page payload small
+        ...(row.width && row.width < 2000 ? { width: row.width } : {}),
       };
       if (Object.keys(meta).length) map.set(`${row.folder}/${row.filename}`, meta);
     }
