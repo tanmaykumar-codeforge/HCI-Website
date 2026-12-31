@@ -74,6 +74,7 @@ import JsonLd from "../../components/JsonLd";
 import { buildGalleryMetadata, getGallerySeo } from "@/utils/gallerySeo";
 import GalleryClient from "./GalleryClient";
 import { notFound } from "next/navigation";
+import MainLayout from "../../layouts/MainLayout";
 
 // Force dynamic because we use searchParams (?id=...)
 export const dynamic = "force-dynamic";
@@ -117,8 +118,10 @@ export default async function ExperienceCenterGalleryPage({ searchParams }) {
 
   return (
     <>
+    <MainLayout>
       <JsonLd data={seo?.custom_schema} />
       <GalleryClient galleryData={galleryData} />
+      </MainLayout>
     </>
   );
 }

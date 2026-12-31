@@ -172,7 +172,6 @@
 "use client";
 import { SeoImg } from "@/app/components/SeoImg";
 import GalleryDetail from "../../components/GalleryDetail";
-import MainLayout from "../../layouts/MainLayout";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import api from "@/utils/publicApi";
@@ -211,7 +210,6 @@ const ResidentialProjectsGallery = () => {
           </div>
         </div>
       ) : (
-      <MainLayout>
         <main>
           <section className="container my-5">
             <div className="row g-4 mx-0">
@@ -244,7 +242,6 @@ const ResidentialProjectsGallery = () => {
             </div>
           </section>
         </main>
-      </MainLayout>
        )}
     </div>
   );
