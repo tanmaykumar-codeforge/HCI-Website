@@ -254,8 +254,9 @@ export default async function ExperienceCenterGalleryPage({ params, searchParams
         galleryData={galleryData}
         breadcrumbItems={[
           { label: "Home", href: "/" },
-          { label: "Experience Centers", href: "/experience-center" },
-          { label: center.replace(/^experience-center-/, "").replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()), href: `/${center}` },
+          // { label: "Experience Centers", href: "/experience-center" },
+          // { label: center.replace(/^experience-center-/, "").replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()), href: `/${center}` },
+            { label: "Experience Center " + center.replace(/^experience-center-/, "").replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()), href: `/${center}` },
           { label: galleryData?.child_content?.title || "Gallery", href: `/experience-center/${center}/gallery?id=${encodeURIComponent(id)}` },
         ]}
       />

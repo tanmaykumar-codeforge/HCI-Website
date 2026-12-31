@@ -848,32 +848,62 @@ function resolveCityOrArea(path) {
   return null;
 }
 
+// function resolveExperienceCenter(path, segments) {
+//   const first = segments[0] || "";
+//   let centerSlug = "";
+//   let isGallery = false;
+
+//   if (first.startsWith("experience-center-") && first !== "experience-center") {
+//     centerSlug = first;
+//     isGallery = segments.includes("gallery");
+//   } else if (first === "experience-center" && segments[1]?.startsWith("experience-center-")) {
+//     centerSlug = segments[1];
+//     isGallery = segments.includes("gallery");
+//   } else if (first === "experience-center" && segments.length === 1) {
+//     return { items: [HOME_ITEM, { label: "Experience Centers" }], usePageHeading: false };
+//   }
+
+//   if (!centerSlug) return null;
+
+//   const city = centerNameFromSlug(centerSlug);
+//   const centerHref = first === "experience-center" ? `/${centerSlug}` : `/${centerSlug}`;
+//   const items = [
+//     HOME_ITEM,
+//     { label: "Experience Centers", href: "/experience-center" },
+//     { label: city, href: centerHref },
+//   ];
+//   if (isGallery) items.push({ label: "Gallery" });
+//   return { items, usePageHeading: isGallery };
+// }
+
+
 function resolveExperienceCenter(path, segments) {
   const first = segments[0] || "";
   let centerSlug = "";
-  let isGallery = false;
+  let rest = []; // whatever follows the centre in the URL: a gallery / item page
 
-  if (first.startsWith("experience-center-") && first !== "experience-center") {
+  if (first.startsWith("experience-center-")) {
     centerSlug = first;
-    isGallery = segments.includes("gallery");
+    rest = segments.slice(1);
   } else if (first === "experience-center" && segments[1]?.startsWith("experience-center-")) {
     centerSlug = segments[1];
-    isGallery = segments.includes("gallery");
+    rest = segments.slice(2);
   } else if (first === "experience-center" && segments.length === 1) {
     return { items: [HOME_ITEM, { label: "Experience Centers" }], usePageHeading: false };
   }
 
   if (!centerSlug) return null;
 
-  const city = centerNameFromSlug(centerSlug);
-  const centerHref = first === "experience-center" ? `/${centerSlug}` : `/${centerSlug}`;
   const items = [
     HOME_ITEM,
-    { label: "Experience Centers", href: "/experience-center" },
-    { label: city, href: centerHref },
+    { label: `Experience Center ${centerNameFromSlug(centerSlug)}`, href: `/${centerSlug}` },
   ];
-  if (isGallery) items.push({ label: "Gallery" });
-  return { items, usePageHeading: isGallery };
+  const isItemPage = rest.length > 0;
+  if (isItemPage) {
+    const last = rest[rest.length - 1];
+    items.push({ label: last === "gallery" ? "Gallery" : humanize(last) });
+  }
+  return { items, usePageHeading: isItemPage };
 }
 
 function resolveGalleryRoute(path, segments) {

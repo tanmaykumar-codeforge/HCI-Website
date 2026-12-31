@@ -404,8 +404,9 @@ export default async function CustomExperienceCenterPage({ params }) {
   const centerName = slug.replace(/^experience-center-/, "").replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
   const breadcrumbItems = [
     { label: "Home", href: "/" },
-    { label: "Experience Centers", href: "/experience-center" },
-    { label: centerName, href: `/${slug}` },
+    // { label: "Experience Centers", href: "/experience-center" },
+    // { label: centerName, href: `/${slug}` },
+      { label: `Experience Center ${centerName}`, href: `/${slug}` },
   ];
 
   return (
