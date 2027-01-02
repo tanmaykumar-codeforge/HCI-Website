@@ -388,7 +388,7 @@ const PAGE_DEFS = [
   { key: "cancellation_policy", label: "Cancellation Policy Page Banner" },
   { key: "warranty", label: "Warranty Page Banner" },
   { key: "refer_and_earn", label: "Refer and Earn Page Banner" }, 
-  { key: "faq", label: "FAQ Page Banner" },
+  // { key: "faq", label: "FAQ Page Banner" },
 ];
 
 const HEADING_TAG_OPTIONS = ["h1", "h2", "h3", "h4", "h5", "h6"];

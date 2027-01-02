@@ -658,3 +658,18 @@ h6 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*
   .hc-banner-nocopy > section > .container,
   section[data-mobile-banner] > .container { width: 100%; }
 }
+
+
+/* FAQ accordion (GrapesJS "FAQ accordion" block and the /faq page) */
+.hc-faq{max-width:860px;margin:0 auto 24px;text-align:left;}
+.hc-faq-item{border:1px solid #d9d9d9;border-radius:10px;background:#fff;margin-bottom:10px;}
+.hc-faq-item>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;font-weight:600;color:#222;}
+.hc-faq-item>summary::-webkit-details-marker{display:none;}
+.hc-faq-item>summary::after{content:"+";font-size:24px;line-height:1;color:#c2500a;}
+.hc-faq-item[open]>summary::after{content:"\2212";}
+.hc-faq-q{flex:1;}
+.hc-faq-a{padding:0 18px 4px;color:#444;}
+.hc-faq.hc-faq-lines{max-width:none;}
+.hc-faq-lines .hc-faq-item{border:0;border-bottom:1px solid #dee2e6;border-radius:0;margin:0;}
+.hc-faq-lines .hc-faq-item>summary{padding:18px 0;color:#ff914d;}
+.hc-faq-lines .hc-faq-a{padding:0 0 12px;}

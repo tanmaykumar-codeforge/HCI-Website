@@ -5859,6 +5859,27 @@ export class CmsBlogService {
     await this.validateTaxonomyAssignments(categoryId, authorId);
 
     // Preserve the existing five-minute autosave backup throttling.
+
+if (blog.status === CmsStatus.Published) {
+      const draft = {
+        title: data.title,
+        description: data.description,
+        writer_name: data.writer_name,
+        category_id: categoryId ?? null,
+        author_id: authorId ?? null,
+        tags: this.parseTags(data.tags),
+        published_on: data.published_on || null,
+        image_alt: data.image_alt || '',
+        status: data.status,
+        saved_at: new Date().toISOString(),
+      };
+      await this.cmsBlogRepository.update(blog.id, {
+        autosave_draft: draft as any,
+        updated_at: () => 'updated_at', // the public page did not change
+      });
+      return { ...(await this.enrichBlog(blog)), autosave_draft: draft };
+    }
+
     const lastVersion = await this.cmsBlogVersionRepository.findOne({
       where: { blogId: blog.id },
       order: { savedAt: 'DESC' },
@@ -5889,10 +5910,21 @@ export class CmsBlogService {
     });
 
     if (image) updateData.image = image;
+    updateData.autosave_draft = null;
 
     await this.cmsBlogRepository.update(blog.id, updateData);
     const updatedBlog = await this.cmsBlogRepository.findOneBy({ id: blog.id });
-    return this.enrichBlog(updatedBlog);
+    // return this.enrichBlog(updatedBlog);
+    return { ...(await this.enrichBlog(updatedBlog)), autosave_draft: null };
+
+  }
+
+  async discardAutoSave(id: number) {
+    await this.cmsBlogRepository.update(id, {
+      autosave_draft: null as any,
+      updated_at: () => 'updated_at',
+    });
+    return { message: 'Draft discarded' };
   }
 
   async create(createCmsBlogDto: CreateCmsBlogDto, image: string, user?: any) {
@@ -6056,8 +6088,17 @@ export class CmsBlogService {
     return this.enrichBlogs(blogs);
   }
 
+  // async findAllForCms() {
+  //   const blogs = await this.cmsBlogRepository.find({ order: { id: 'DESC' } });
+  //   return this.enrichBlogs(blogs);
+  // }
+
   async findAllForCms() {
-    const blogs = await this.cmsBlogRepository.find({ order: { id: 'DESC' } });
+    const blogs = await this.cmsBlogRepository
+      .createQueryBuilder('blog')
+      .addSelect('blog.autosave_draft')
+      .orderBy('blog.id', 'DESC')
+      .getMany();
     return this.enrichBlogs(blogs);
   }
 
@@ -6137,6 +6178,7 @@ export class CmsBlogService {
     if (updateCmsBlogDto.author_id !== undefined) updateData.author_id = authorId;
     if (updateCmsBlogDto.tags !== undefined) updateData.tags = this.parseTags(updateCmsBlogDto.tags);
     if (image) updateData.image = image;
+    updateData.autosave_draft = null;
 
     await this.cmsBlogRepository.update(id, updateData);
     const updatedBlog = await this.cmsBlogRepository.findOneBy({ id });

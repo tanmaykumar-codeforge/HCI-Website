@@ -638,6 +638,12 @@ export class CmsBlogController {
   // -------------------------------
 
   @UseGuards(AuthGuard('jwt'))
+  @Delete(':id/auto-save')
+  discardAutoSave(@Param('id', ParseIntPipe) id: number) {
+    return this.cmsBlogService.discardAutoSave(id);
+  }
+
+  @UseGuards(AuthGuard('jwt'))
   @Post()
   @UseInterceptors(FileInterceptor('image'))
   async create(

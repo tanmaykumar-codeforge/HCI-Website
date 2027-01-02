@@ -53,4 +53,7 @@ author_id: number | null;
 
 @Column({ type: 'simple-json', nullable: true })
 tags: string[] | null;
+
+@Column({ type: 'json', nullable: true, select: false })
+  autosave_draft: any;
 }
